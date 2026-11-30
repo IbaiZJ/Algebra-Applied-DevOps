@@ -40,7 +40,7 @@ Refinement produces smaller, testable stories with named roles, clear benefits, 
 
 ### Engineering workflow and delivery
 
-- Create a short-lived branch for each story or fix, using `feature/US-XX-short-name` or `fix/US-XX-short-name`.
+- Create a short-lived branch for each task (or small story without tasks) from its issue, named `<issue-number>-<id>-<short-description>`, for example `18-t-03-2-patient-form`. Urgent fixes to a released version use `hotfix/<version>`. See [the Git workflow](../git-workflow.md#branch-naming-convention).
 - Open a pull request into `main` and link it to the backlog item. Direct pushes to `main` are not part of the workflow.
 - Run CI on every pull request. The checks include code validation, unit and API integration tests, affected Playwright end-to-end tests, and a container build.
 - Merge only after the acceptance criteria are reviewed and required checks pass. A successful change on `main` builds and publishes the application image to GHCR.

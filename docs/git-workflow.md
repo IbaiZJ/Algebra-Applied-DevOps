@@ -1,3 +1,39 @@
-# Kaixo 
+# Git workflow
 
-Hello everyone
+This document describes how the team works with Git and GitHub in this repository.
+
+## Branch naming convention
+
+`main` is the only permanent branch. Changes reach `main` only through a pull request; nobody commits directly to it.
+
+Every other branch is short-lived and follows this pattern:
+
+```text
+<issue-number>-<id>-<short-description>
+```
+
+| Part | Rule | Example |
+|------|------|---------|
+| `issue-number` | GitHub issue number. Always first, so automation (CI/CD) can read it from the branch name. | `18` |
+| `id` | Backlog identifier from the task decomposition, in lowercase, with dots replaced by hyphens. Work without an identifier uses `bug` for bugs and `chore` for documentation or configuration. | `us-03`, `t-03-2`, `bug`, `chore` |
+| `short-description` | Two to four words, lowercase, separated by hyphens, no accents or spaces. | `patient-form` |
+
+Examples:
+
+```text
+15-us-03-register-patient     user story without sub-tasks
+18-t-03-2-patient-form        task T-03.2 of US-03
+22-bug-appointment-overlap    bug
+25-chore-branch-convention    documentation or configuration
+hotfix/1.0.1                  urgent fix of a released version, created from main
+```
+
+Rules:
+
+- One branch per task, or per small user story that has no tasks.
+- Create the branch from its issue (**Development → Create a branch**) or with `gh issue develop <n> --name <branch> --base main --checkout`, always from an up-to-date `main`. A branch created only with `git checkout -b` is not linked to the issue.
+- Reference the issue in commit messages, for example `Add patient form (#18)`.
+- Open the pull request into `main` with `Closes #<n>` in the description, so the issue closes on merge.
+- Delete the branch after the pull request is merged.
+
+## Commit convention

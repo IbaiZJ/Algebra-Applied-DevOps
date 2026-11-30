@@ -10,7 +10,7 @@ Thanks for contributing to the Hospital Management project. This guide describes
 
 ## Make a change
 
-1. Create a branch from the latest `main`. Use a short, descriptive name, such as `feat/patient-search` or `fix/appointment-conflict`.
+1. Create the branch from its issue (**Development → Create a branch**), starting from the latest `main`, so the branch is linked to the issue. Name it `<issue-number>-<id>-<short-description>`, for example `15-us-03-register-patient` or `18-t-03-2-patient-form`. The full convention is in [docs/git-workflow.md](docs/git-workflow.md#branch-naming-convention).
 2. Keep the change focused on the issue. Follow the existing code and documentation style.
 3. Add or update tests for changed behaviour, especially permissions and sensitive patient data. Run the relevant checks available in the project and record their results. If you cannot run them, explain why and include any manual checks performed.
 4. Update the README or planning documents when the change affects setup, requirements, or project decisions.
