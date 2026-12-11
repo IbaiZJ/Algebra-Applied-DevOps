@@ -20,4 +20,4 @@ labels: bug
 
 ## Done when
 - [ ] A test that reproduces the bug fails before the fix and passes after it
-- [ ] Fix merged into `master` through a pull request linked to this issue
+- [ ] Fix merged into `main` through a pull request linked to this issue

@@ -16,9 +16,9 @@ As a <role>, I want <goal>, so that <benefit>.
 - [ ] Given ... when ... then ... (at least one refused or invalid case)
 
 ## Definition of Done
-See docs/planning/04-definition-of-done.md.
+See the [Definition of Done](https://github.com/IbaiZJ/Algebra-Applied-DevOps/blob/main/docs/planning/04-Product-backlog.md#definition-of-done).
 - [ ] All acceptance criteria are met
-- [ ] Merged into `master` through a pull request linked to this issue
+- [ ] Merged into `main` through a pull request linked to this issue
 - [ ] Pull request self-reviewed, recorded as a comment
 - [ ] Unit and integration tests written and passing in CI
 - [ ] End-to-end test for the affected flow passing in CI
