@@ -1,0 +1,13 @@
+# Installed or generated inside the image
+node_modules/
+.next/
+out/
+
+# Version control and secrets
+.git/
+.env*
+
+# Not needed to build the application
+.dockerignore
+Dockerfile
+*.md
