@@ -1,0 +1,23 @@
+name: hospital
+
+services:
+  backend:
+    build: ./src/backend
+    image: hospital-backend:0.1.0
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  frontend:
+    build: ./src/frontend
+    image: hospital-frontend:0.1.0
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy

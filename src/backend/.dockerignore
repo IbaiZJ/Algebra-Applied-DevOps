@@ -1,0 +1,12 @@
+# Installed inside the image
+.venv/
+**/__pycache__/
+
+# Version control and secrets
+.git/
+.env*
+
+# Not needed to run the API
+.dockerignore
+Dockerfile
+README.md
