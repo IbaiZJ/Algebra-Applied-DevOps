@@ -75,9 +75,11 @@ The tags fix the minor version of Python and the major version of Node.js, so a 
 
 ## Image size
 
-Measured with `docker images`:
+Measured with `docker images` on Docker Desktop (Windows):
 
-| Image | Size |
-|-------|------|
-| `hospital-backend:0.1.0` | _to be measured_ |
-| `hospital-frontend:0.1.0` | _to be measured_ |
+| Image | Disk usage | Content size |
+|-------|------------|--------------|
+| `hospital-backend:0.1.0` | 210 MB | 50.5 MB |
+| `hospital-frontend:0.1.0` | 381 MB | 92.9 MB |
+
+Content size is the compressed size, which is what a registry stores and transfers. Disk usage also includes the unpacked layers on the local machine.
