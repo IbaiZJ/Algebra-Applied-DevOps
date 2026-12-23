@@ -49,8 +49,7 @@ Full analysis: [docs/planning/08-Sprint-backlogs.md](docs/planning/08-Sprint-bac
 ## 9. Stack
 
 
-Full analysis: [docs/planning/09-Stack.md](docs/planning/09-Stack.md)
-
+Full analysis: [docs/planning/09-Tools-and-stack.md](docs/planning/09-Tools-and-stack.md)
 
 
 
