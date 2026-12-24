@@ -37,3 +37,18 @@ Rules:
 - Delete the branch after the pull request is merged.
 
 ## Commit convention
+
+Commit messages follow the Conventional Commits style:
+
+```text
+<type>(<scope>): <description> (#<issue-number>)
+```
+
+| Part | Rule | Example |
+|------|------|---------|
+| `type` | `feat`, `fix`, `docs`, `test`, `refactor`, `ci` or `chore`. | `feat` |
+| `scope` | Optional. The part of the project that changes. | `api`, `frontend` |
+| `description` | Imperative mood, lowercase, no final period. | `add patient form` |
+| `issue-number` | The issue that the commit belongs to. | `#18` |
+
+Each commit contains one logical change. Secrets, dependencies and generated files are never committed.
