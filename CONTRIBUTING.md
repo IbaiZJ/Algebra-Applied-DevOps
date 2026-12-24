@@ -19,7 +19,7 @@ Do not commit credentials, secrets, or real patient data. Use synthetic data in 
 
 ## Commits and pull requests
 
-- Use clear commit subjects; Conventional Commit style is encouraged, for example `feat(appointments): reject clashing bookings`.
+- Follow the [commit convention](docs/git-workflow.md#commit-convention), for example `feat(appointments): reject clashing bookings (#30)`.
 - Push your branch and open a pull request against `main`. Do not push changes directly to `main`.
 - Fill in the pull request template: link the issue, summarize the change, and describe how it was tested.
 - Address review feedback and make sure the required checks pass before merging.
