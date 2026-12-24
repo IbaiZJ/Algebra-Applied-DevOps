@@ -64,3 +64,48 @@ Each commit contains one logical change. Secrets, dependencies and generated fil
 7. **Merge.** Use squash and merge. The issue closes and the card moves to `Done`.
 8. **Sync.** Run `git switch main` and `git pull --prune`, then delete the local branch with `git branch -D <branch>`.
 9. **Release.** Create an annotated tag on `main`, push it and publish a GitHub Release. The release rules are in [branching-strategy.md](branching-strategy.md#4-release-rules).
+
+## Example: release v0.1.0
+
+Issue #115 followed these steps up to the first release: [v0.1.0](https://github.com/IbaiZJ/Algebra-Applied-DevOps/releases/tag/v0.1.0).
+
+Output of `git log --oneline --graph --decorate --all` after the release:
+
+```text
+* 5cf46d5 (HEAD -> main, tag: v0.1.0, origin/main, origin/HEAD) docs: complete Git workflow document (#115) (#118)
+* e810cd9 chore: ignore editor settings and log files (#116) (#117)
+| * 52ec30e (origin/115-chore-git-workflow) docs: describe workflow from issue to release (#115)
+| * bad92c2 docs: align commit examples with the convention (#115)
+| * 1615465 docs: define commit convention (#115)
+|/
+| * 2dbc96f (origin/116-ignore-editor-settings-and-log-files) chore: ignore editor settings and log files (#116)
+|/
+* 1a5afe4 docs: add activity diagram and fix branch naming example (#113) (#114)
+* 1ac28c5 docs: add measured Docker image sizes (#111) (#112)
+* 22b0206 feat: containerize frontend and API (#110)
+* b00643c docs: fix stack document link in README (#100) (#101)
+*   1a41623 Merge pull request #99 from IbaiZJ/98-chore-branching-strategy
+|\
+| * c793c6f docs: define branching strategy (#98)
+|/
+*   2477fc5 Merge pull request #97 from IbaiZJ/96-chore-fix-issue-templates
+|\
+| * 1afcaf3 docs: fix branch name and DoD link in issue templates (#96)
+|/
+* 5c06d9b docs: define branch naming convention (#N)
+* 11b970f Delete Lab 7 and Lab 8 PDF files as part of the curriculum update for Applied DevOps exercises.
+* 216047e Add Lab 7 and Lab 8 documents for Applied DevOps exercises on automated testing and publishing artifacts
+* 299a16c Change the first line of README.md for Lab 4 task 2.3
+* b9b942d (conflict-demo) Add labs .md to the repo
+* 9a5f849 Add git-workflow.md file
+* 4e6e86a Created git-workflow.md document
+* 6726f00 Create .gitignore
+* 1546578 Update Functional requirements
+* 34552cb Add planning documentation for project processes, task decomposition, estimation, sprint backlogs, and technology stack
+* eb1cb1a Agregar archivo Lab2.md con gestión de pacientes y escalas de dificultad
+* f1058ed Update readme
+* 0ade5a9 Initial readme
+* 80fa724 first commit
+```
+
+The branches of issues #115 and #116 end without a merge line because they were squashed: each one became a single commit on `main`.
