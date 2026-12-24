@@ -32,7 +32,7 @@ Rules:
 
 - One branch per task, or per small user story that has no tasks.
 - Create the branch from its issue (**Development → Create a branch**) or with `gh issue develop <n> --name <branch> --base main --checkout`, always from an up-to-date `main`. A branch created only with `git checkout -b` is not linked to the issue.
-- Reference the issue in commit messages, for example `Add patient form (#18)`.
+- Reference the issue in commit messages, for example `docs(planning): update sprint backlog (#18)`.
 - Open the pull request into `main` with `Closes #<n>` in the description, so the issue closes on merge.
 - Delete the branch after the pull request is merged.
 
