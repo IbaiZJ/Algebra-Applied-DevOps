@@ -42,7 +42,7 @@ An epic groups related work, a user story describes value for a hospital role, a
 
 ## Task conventions and difficulty scale
 
-Use task IDs in the form `T-XX.n`, where `XX` is the user story number; platform tasks use `T-E6.n`. A task should identify a specific code, test, documentation or delivery change, have one owner, and be small enough for one work session. If it cannot be completed in one sitting, split it before creating an issue. Use branch names such as `feature/US-03-patient-registration` and link the pull request to the relevant story and task.
+Use task IDs in the form `T-XX.n`, where `XX` is the user story number; platform tasks use `T-E6.n`. A task should identify a specific code, test, documentation or delivery change, have one owner, and be small enough for one work session. If it cannot be completed in one sitting, split it before creating an issue. Name branches `<issue-number>-<id>-<short-description>`, for example `18-t-03-2-patient-form` (see the [branch naming convention](../git-workflow.md#branch-naming-convention)), and link the pull request to the relevant story and task.
 
 The **task difficulty scale** below is the 1-to-10 scale supplied for this project: **1 = Easy; 10 = Difficult**. It is a quick difficulty rating for individual tasks, not an estimate in hours and not the story-point scale in [07-Estimation.md](07-Estimation.md). The patient-registration story is rated 4/10 overall; its five supplied task ratings are preserved below.
 
