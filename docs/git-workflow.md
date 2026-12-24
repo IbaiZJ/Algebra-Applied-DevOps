@@ -52,3 +52,15 @@ Commit messages follow the Conventional Commits style:
 | `issue-number` | The issue that the commit belongs to. | `#18` |
 
 Each commit contains one logical change. Secrets, dependencies and generated files are never committed.
+
+## From issue to release
+
+1. **Issue.** Choose an issue from the current sprint and move it to `In Progress` on the project board.
+2. **Branch.** Create the branch from the issue, then run `git fetch origin` and `git switch <branch>`.
+3. **Commit.** Make small commits with one logical change each, and reference the issue in the message.
+4. **Interruptions.** For an urgent fix, run `git stash push -u`, fix it on its own branch, return and run `git stash pop`.
+5. **Push.** Run `git push`. If it is rejected, run `git pull --rebase`, resolve any conflicts and push again. Never use plain `--force`.
+6. **Pull request.** Open it into `main` with `Closes #<n>`, move the card to `In Review` and review the full diff.
+7. **Merge.** Use squash and merge. The issue closes and the card moves to `Done`.
+8. **Sync.** Run `git switch main` and `git pull --prune`, then delete the local branch with `git branch -D <branch>`.
+9. **Release.** Create an annotated tag on `main`, push it and publish a GitHub Release. The release rules are in [branching-strategy.md](branching-strategy.md#4-release-rules).

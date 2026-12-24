@@ -46,14 +46,14 @@ Once the CI workflow exists (T-E6.2), its checks will also be required by the pr
 ## 4. Release rules
 
 - **Numbering:** semantic versioning, `vMAJOR.MINOR.PATCH`. Each sprint that delivers an increment raises `MINOR`, and a hotfix raises `PATCH`.
-- **Plan:** `v0.1.0`, `v0.2.0` and `v0.3.0` after Sprints 1 to 3, and `v1.0.0` after Sprint 4, when the product is complete.
+- **Plan:** `v0.1.0` marks the containerized starting point, before the first Sprint Review. `v0.2.0`, `v0.3.0` and `v0.4.0` follow after Sprints 1 to 3, and `v1.0.0` after Sprint 4, when the product is complete.
 - **Where:** annotated tags, created only on commits that are already on `main`.
-- **Who and when:** I create the tag after the Sprint Review, once the increment has been accepted.
+- **Who and when:** except for `v0.1.0`, I create the tag after the Sprint Review, once the increment has been accepted.
 
 ```bash
 git switch main && git pull
-git tag -a v0.1.0 -m "Sprint 1 - Walking skeleton"
-git push origin v0.1.0
+git tag -a v0.2.0 -m "Sprint 1 - Walking skeleton"
+git push origin v0.2.0
 ```
 
 A hotfix follows the same path as any other change: branch, pull request into `main`, then a new `PATCH` tag. A published tag is never moved; a wrong release is corrected with a new version.
