@@ -195,3 +195,7 @@ By default, the steps after a failure are skipped. The reports are most useful w
 
 **7. How does `curl --retry` prevent a flaky pipeline?**
 The application needs a few seconds to start. `curl` asks repeatedly until it answers, and only then do the tests begin. Without it, the tests would sometimes start too early and fail, depending on the speed of the runner.
+
+## Task 6: my own project
+
+The test plan, the pipeline and the quality gate of the hospital application are in [testing.md](testing.md).
