@@ -51,16 +51,6 @@ Full analysis: [docs/planning/08-Sprint-backlogs.md](docs/planning/08-Sprint-bac
 
 Full analysis: [docs/planning/09-Tools-and-stack.md](docs/planning/09-Tools-and-stack.md)
 
+## 10. Testing
 
-
-
-
-
-
-
-
-
-
-
-
-
+Test plan, pipeline and quality gate: [docs/testing.md](docs/testing.md)
