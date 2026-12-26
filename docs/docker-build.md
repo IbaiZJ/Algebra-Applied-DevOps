@@ -21,29 +21,39 @@ docker compose ps
 
 The services start in order: the database, a short `migrate` container that creates or updates the tables and stops, the API and the frontend. The data is kept in the `database-data` volume; `docker compose down --volumes` deletes it. Follow the logs with `docker compose logs -f`, and stop everything with `docker compose down`.
 
-## Build, run and tag each image
+## Versions of the images
+
+Compose builds `hospital-backend:local` and `hospital-frontend:local`. To give them a version, set the variable `VERSION`. It is used in the tag and in the label of both images:
 
 ```bash
-docker build -t hospital-backend:0.1.0 src/backend
-docker run --rm -p 8000:8000 hospital-backend:0.1.0
-
-docker build -t hospital-frontend:0.1.0 src/frontend
-docker run --rm -p 3000:3000 hospital-frontend:0.1.0
+VERSION=0.2.0 docker compose build                       # Bash
+$env:VERSION = "0.2.0"; docker compose build             # PowerShell
 ```
 
-For a new version, pass it as a build argument, so that the label and the tag match, and update the tags in `docker-compose.yml`:
-
-```bash
-docker build --build-arg VERSION=0.2.0 -t hospital-backend:0.2.0 src/backend
-docker tag hospital-backend:0.2.0 hospital-backend:0.2
-```
+In PowerShell the variable stays until `Remove-Item Env:VERSION`.
 
 Check the user and the labels of an image:
 
 ```bash
-docker run --rm --entrypoint id hospital-backend:0.1.0
-docker image inspect hospital-backend:0.1.0 --format "{{json .Config.Labels}}"
+docker run --rm --entrypoint id hospital-backend:local
+docker image inspect hospital-backend:local --format "{{json .Config.Labels}}"
 ```
+
+## Published images
+
+The [ci workflow](../.github/workflows/ci.yml) publishes the images in GHCR after all the tests pass. They are the same images that were tested, not a second build. Pull requests never publish.
+
+| Image | Address |
+|-------|---------|
+| API | `ghcr.io/ibaizj/algebra-applied-devops/hospital-backend` |
+| Web interface | `ghcr.io/ibaizj/algebra-applied-devops/hospital-frontend` |
+
+| Event | Tags | Can the tag move? |
+|-------|------|-------------------|
+| Merge into `main` | Full commit SHA and `main` | `main` moves to the newest commit |
+| Git tag `v0.2.0` | Full commit SHA and `0.2.0` | `0.2.0` always means the same release |
+
+The commit SHA in the tag shows which source code an image was built from.
 
 ## Structure of the Dockerfiles
 
@@ -54,7 +64,7 @@ Both have two stages. The first one contains the build tools, and the second one
 | Backend | `build` | Installs the locked dependencies from `uv.lock` in a virtual environment and adds the source code |
 | Backend | `final` | Copies the virtual environment and the code; runs Uvicorn as the user `app` |
 | Frontend | `build` | Installs the locked dependencies from `bun.lock` and compiles the application with `next build` |
-| Frontend | `final` | Copies the standalone output of Next.js, the static files and `public/`; runs Node.js as the user `node` |
+| Frontend | `final` | Copies the standalone output of Next.js and the static files; runs Node.js as the user `node` |
 
 Decisions that apply to both:
 
@@ -63,8 +73,6 @@ Decisions that apply to both:
 - **The containers do not run as root**, which limits the damage if the application is compromised.
 - **`ENTRYPOINT` uses the exec form**, so the application receives the stop signal directly and shuts down cleanly.
 - **`org.opencontainers.image.*` labels** record the title, version, source repository and license.
-
-The frontend build needs internet access, because `next/font` downloads the fonts from Google.
 
 ## Base images
 
@@ -77,7 +85,7 @@ The tags fix the minor version of Python and the major version of Node.js, so a 
 
 ## Image size
 
-Measured with `docker images` on Docker Desktop (Windows):
+Version 0.1.0, measured with `docker images` on Docker Desktop (Windows):
 
 | Image | Disk usage | Content size |
 |-------|------------|--------------|
