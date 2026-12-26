@@ -8,6 +8,36 @@ authors = [
 ]
 requires-python = ">=3.15"
 dependencies = [
+    "alembic>=1.20.1",
+    "argon2-cffi>=25.1.0",
     "fastapi>=0.168.4",
+    "psycopg[binary]>=3.2",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2",
     "uvicorn>=0.58.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# Errors, imports, bugs, security, naming, modern syntax, dates with a time zone and simplifications
+select = ["E", "F", "W", "I", "B", "S", "N", "UP", "DTZ", "SIM"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use assert and passwords that are not real
+"tests/**" = ["S101", "S105", "S106"]

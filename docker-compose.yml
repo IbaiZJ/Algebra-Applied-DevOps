@@ -1,9 +1,38 @@
 name: hospital
 
 services:
-  backend:
-    build: ./src/backend
+  database:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: hospital
+      POSTGRES_DB: hospital
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and choose a password}
+    ports:
+      # Only reachable from this computer
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - database-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username hospital --dbname hospital"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Creates or updates the tables, and then stops
+  migrate:
     image: hospital-backend:0.1.0
+    build: ./src/backend
+    entrypoint: ["alembic", "upgrade", "head"]
+    environment: &backend-environment
+      DATABASE_URL: postgresql+psycopg://hospital:${POSTGRES_PASSWORD}@database:5432/hospital
+    depends_on:
+      database:
+        condition: service_healthy
+
+  backend:
+    image: hospital-backend:0.1.0
+    build: ./src/backend
+    environment: *backend-environment
     ports:
       - "8000:8000"
     healthcheck:
@@ -12,6 +41,9 @@ services:
       timeout: 3s
       retries: 5
       start_period: 5s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
   frontend:
     build: ./src/frontend
@@ -21,3 +53,6 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+
+volumes:
+  database-data:
