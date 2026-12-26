@@ -1,8 +1,10 @@
 # Docker build
 
-The application runs in two containers: the API (`src/backend`) and the web interface (`src/frontend`). Docker is the only requirement; Python, uv, Node.js and Bun are used inside the images.
+The application runs in three containers: the PostgreSQL database, the API (`src/backend`) and the web interface (`src/frontend`). Docker is the only requirement; Python, uv, Node.js and Bun are used inside the images.
 
 ## Run everything
+
+Copy `.env.example` to `.env` and choose a password for the database. Compose does not start without it, and `.env` is never committed.
 
 From the root of the repository:
 
@@ -17,7 +19,7 @@ docker compose ps
 | API | http://localhost:8000/health | Returns `{"status":"ok"}` |
 | API documentation | http://localhost:8000/docs | The Swagger page loads |
 
-The frontend starts once the API is healthy. Follow the logs with `docker compose logs -f`, and stop everything with `docker compose down`.
+The services start in order: the database, a short `migrate` container that creates or updates the tables and stops, the API and the frontend. The data is kept in the `database-data` volume; `docker compose down --volumes` deletes it. Follow the logs with `docker compose logs -f`, and stop everything with `docker compose down`.
 
 ## Build, run and tag each image
 

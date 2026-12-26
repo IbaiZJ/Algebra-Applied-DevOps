@@ -7,6 +7,8 @@ WORKDIR /app
 # Dependency files first: this layer is only rebuilt when they change
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev
+COPY alembic.ini ./
+COPY migrations ./migrations
 COPY app ./app
 
 # Stage 2: runtime image, without uv
