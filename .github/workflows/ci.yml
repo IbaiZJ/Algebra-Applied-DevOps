@@ -41,6 +41,7 @@ jobs:
         run: >
           uv run pytest tests/unit --junitxml=unit-results.xml
           --cov=app.passwords --cov=app.tokens --cov=app.config
+          --cov=app.authentication --cov=app.permissions --cov=app.access
           --cov-report=term-missing --cov-fail-under=90
 
       - name: Upload the test results

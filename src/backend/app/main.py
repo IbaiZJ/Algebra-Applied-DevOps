@@ -1,11 +1,13 @@
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.routes import auth
+from app.access import deny_by_default
+from app.routes import auth, staff_accounts
 
-app = FastAPI(title="Hospital Management API")
+app = FastAPI(title="Hospital Management API", dependencies=[Depends(deny_by_default)])
 app.include_router(auth.router)
+app.include_router(staff_accounts.router)
 
 
 @app.exception_handler(RequestValidationError)
