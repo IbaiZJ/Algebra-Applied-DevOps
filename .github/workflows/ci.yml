@@ -102,11 +102,12 @@ jobs:
           bunx tsc --noEmit
 
   containers:
-    name: container build
+    name: container build + browser tests
     needs: [integration, frontend]
     runs-on: ubuntu-24.04
     env:
       POSTGRES_PASSWORD: ci-only-${{ github.run_id }}
+      DEMO_PASSWORD: ci-only-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v7
 
@@ -117,6 +118,30 @@ jobs:
         run: |
           curl --fail --silent --show-error --retry 10 --retry-delay 1 --retry-all-errors http://localhost:8000/health
           curl --fail --silent --show-error --retry 10 --retry-delay 1 --retry-all-errors --output /dev/null http://localhost:3000
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+
+      # The tests use the same images that were built above, from the outside
+      - name: Create the demo accounts
+        run: docker compose run --rm --env DEMO_PASSWORD --entrypoint python backend -m app.seed
+
+      - name: End-to-end and browser tests
+        working-directory: src/frontend
+        run: |
+          bun install --frozen-lockfile
+          bunx playwright install --with-deps chromium
+          bun run test:e2e
+
+      - name: Upload the report, with screenshots and traces of the failures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-report
+          path: |
+            src/frontend/playwright-report/
+            src/frontend/test-results/
 
       - name: Show the logs on failure
         if: failure()

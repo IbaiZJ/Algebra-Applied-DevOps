@@ -33,3 +33,10 @@ bun run lint
 bunx next typegen
 bunx tsc --noEmit
 ```
+
+The browser tests use the complete application, already running and with the demo accounts:
+
+```bash
+bunx playwright install chromium   # only the first time
+DEMO_PASSWORD=<password> bun run test:e2e
+```

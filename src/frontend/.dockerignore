@@ -8,6 +8,10 @@ out/
 .env*
 
 # Not needed to build the application
+e2e/
+playwright.config.ts
+test-results/
+playwright-report/
 .dockerignore
 Dockerfile
 *.md
