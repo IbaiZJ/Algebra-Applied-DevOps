@@ -3,6 +3,7 @@ name: ci
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -105,11 +106,23 @@ jobs:
     name: container build + browser tests
     needs: [integration, frontend]
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write                 # only used to publish the images
     env:
       POSTGRES_PASSWORD: ci-only-${{ github.run_id }}
       DEMO_PASSWORD: ci-only-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v7
+
+      # The tag v0.2.0 gives the version 0.2.0. Without a tag, the version is the commit
+      - name: Choose the version of the images
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            echo "VERSION=$GITHUB_SHA" >> "$GITHUB_ENV"
+          fi
 
       - name: Build the images and start the application
         run: docker compose up --build --detach
@@ -146,3 +159,20 @@ jobs:
       - name: Show the logs on failure
         if: failure()
         run: docker compose logs
+
+      # Only reached when all the tests above passed, and never on pull requests
+      - name: Publish the tested images
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for image in hospital-backend hospital-frontend; do
+            target="ghcr.io/${GITHUB_REPOSITORY,,}/$image"
+            tags=("$GITHUB_SHA")
+            if [ "$GITHUB_REF_TYPE" = "tag" ]; then tags+=("$VERSION"); else tags+=("main"); fi
+            for tag in "${tags[@]}"; do
+              docker tag "$image:$VERSION" "$target:$tag"
+              docker push "$target:$tag"
+            done
+          done
