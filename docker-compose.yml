@@ -48,6 +48,10 @@ services:
   frontend:
     build: ./src/frontend
     image: hospital-frontend:0.1.0
+    environment:
+      API_URL: http://backend:8000
+      # The local environment has no HTTPS. In any other environment, remove this line
+      COOKIE_SECURE: "false"
     ports:
       - "3000:3000"
     depends_on:
