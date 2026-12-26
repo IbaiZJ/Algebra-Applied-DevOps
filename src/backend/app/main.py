@@ -1,6 +1,18 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from app.routes import auth
 
 app = FastAPI(title="Hospital Management API")
+app.include_router(auth.router)
+
+
+@app.exception_handler(RequestValidationError)
+def explain_invalid_fields(_: Request, error: RequestValidationError) -> JSONResponse:
+    """Say which fields are wrong without repeating the values, which can contain a password."""
+    detail = [{"loc": item["loc"], "msg": item["msg"], "type": item["type"]} for item in error.errors()]
+    return JSONResponse({"detail": detail}, status_code=422)
 
 
 @app.get("/health")

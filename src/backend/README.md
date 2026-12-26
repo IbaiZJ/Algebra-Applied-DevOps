@@ -17,6 +17,12 @@ uv run uvicorn app.main:app --reload
 | `DATABASE_URL` | Required. For example `postgresql+psycopg://hospital:<password>@localhost:5432/hospital` |
 | `SESSION_MINUTES` | How long a login lasts. 480 by default |
 
+Create one demo account for each role (`reception`, `doctor` and `admin`) with the password of your choice:
+
+```bash
+DEMO_PASSWORD=<password> uv run python -m app.seed
+```
+
 - Health check: http://localhost:8000/health
 - API documentation: http://localhost:8000/docs
 
