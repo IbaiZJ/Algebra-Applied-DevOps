@@ -51,6 +51,34 @@ jobs:
           name: backend-unit-results
           path: src/backend/unit-results.xml
 
+  integration:
+    name: backend integration tests
+    needs: backend
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: src/backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.14.0"
+          enable-cache: true
+
+      # Testcontainers starts a temporary PostgreSQL with the Docker of the runner
+      - name: Integration tests with a real PostgreSQL
+        run: |
+          uv sync --locked
+          uv run pytest tests/integration --junitxml=integration-results.xml
+
+      - name: Upload the test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-integration-results
+          path: src/backend/integration-results.xml
+
   frontend:
     name: frontend checks
     runs-on: ubuntu-24.04
@@ -75,7 +103,7 @@ jobs:
 
   containers:
     name: container build
-    needs: [backend, frontend]
+    needs: [integration, frontend]
     runs-on: ubuntu-24.04
     env:
       POSTGRES_PASSWORD: ci-only-${{ github.run_id }}

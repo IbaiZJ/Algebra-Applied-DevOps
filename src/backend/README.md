@@ -31,8 +31,11 @@ DEMO_PASSWORD=<password> uv run python -m app.seed
 ```bash
 uv run ruff format --check .
 uv run ruff check .
-uv run pytest
+uv run pytest tests/unit
+uv run pytest tests/integration   # needs Docker running
 ```
+
+The integration tests start their own temporary PostgreSQL container, so they never touch your data.
 
 ## Database changes
 
