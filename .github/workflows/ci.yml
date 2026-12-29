@@ -2,17 +2,23 @@ name: ci
 
 on:
   push:
+    # tags are handled by release.yml, which does not build anything
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
-concurrency:                         # a new push to the same pull request cancels the previous run
+concurrency:
+  # a new push to the same pull request cancels the previous run
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
+
+env:
+  # The same versions as in the Dockerfiles
+  UV_VERSION: "0.14.0"
+  BUN_VERSION: "1.5.0"
 
 jobs:
   backend:
@@ -26,7 +32,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@v10.4.2
         with:
-          version: "0.14.0"           # same version as in the Dockerfile
+          version: ${{ env.UV_VERSION }}
           enable-cache: true
 
       - name: Install the locked dependencies
@@ -64,7 +70,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@v10.4.2
         with:
-          version: "0.14.0"
+          version: ${{ env.UV_VERSION }}
           enable-cache: true
 
       # Testcontainers starts a temporary PostgreSQL with the Docker of the runner
@@ -91,7 +97,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: "1.5.0"        # same version as in the Dockerfile
+          bun-version: ${{ env.BUN_VERSION }}
 
       - name: Install the locked dependencies
         run: bun install --frozen-lockfile
@@ -108,21 +114,15 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      packages: write                 # only used to publish the images
+      # only used to publish the images
+      packages: write
     env:
+      # the commit, because the version is decided later
+      VERSION: ${{ github.sha }}
       POSTGRES_PASSWORD: ci-only-${{ github.run_id }}
       DEMO_PASSWORD: ci-only-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v7
-
-      # The tag v0.2.0 gives the version 0.2.0. Without a tag, the version is the commit
-      - name: Choose the version of the images
-        run: |
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-            echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
-          else
-            echo "VERSION=$GITHUB_SHA" >> "$GITHUB_ENV"
-          fi
 
       - name: Build the images and start the application
         run: docker compose up --build --detach
@@ -134,7 +134,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: "1.5.0"
+          bun-version: ${{ env.BUN_VERSION }}
 
       # The tests use the same images that were built above, from the outside
       - name: Create the demo accounts
@@ -161,7 +161,7 @@ jobs:
         run: docker compose logs
 
       # Only reached when all the tests above passed, and never on pull requests
-      - name: Publish the tested images
+      - name: Push the tested images (identified by the commit)
         if: github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -169,10 +169,48 @@ jobs:
           echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           for image in hospital-backend hospital-frontend; do
             target="ghcr.io/${GITHUB_REPOSITORY,,}/$image"
-            tags=("$GITHUB_SHA")
-            if [ "$GITHUB_REF_TYPE" = "tag" ]; then tags+=("$VERSION"); else tags+=("main"); fi
-            for tag in "${tags[@]}"; do
-              docker tag "$image:$VERSION" "$target:$tag"
-              docker push "$target:$tag"
+            docker tag "$image:$VERSION" "$target:$GITHUB_SHA"
+            docker push "$target:$GITHUB_SHA"
+          done
+
+  publish-dev:
+    name: publish dev images
+    needs: containers
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    environment: test
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # version.sh needs all the tags
+          fetch-depth: 0
+
+      - name: Compute the version
+        id: v
+        run: .github/scripts/version.sh >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Without --prefer-index=false, Docker puts the image inside a new index and the digest changes
+      - name: Add the dev names to the tested images (no rebuild)
+        env:
+          VERSION: ${{ steps.v.outputs.VERSION }}
+        run: |
+          for image in hospital-backend hospital-frontend; do
+            target="ghcr.io/${GITHUB_REPOSITORY,,}/$image"
+            docker buildx imagetools create --prefer-index=false \
+              --tag "$target:$VERSION" --tag "$target:dev" "$target:$GITHUB_SHA"
+            for tag in "$GITHUB_SHA" "$VERSION" dev; do
+              digest="$(docker buildx imagetools inspect "$target:$tag" --format '{{.Manifest.Digest}}')"
+              echo "- $image \`$tag\`: \`$digest\`" | tee -a "$GITHUB_STEP_SUMMARY"
             done
           done
