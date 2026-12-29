@@ -1,0 +1,98 @@
+name: release
+
+# A release does not build anything. It gives new names to an image that main has already tested
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.VERSION }}
+      channel: ${{ steps.v.outputs.CHANNEL }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # version.sh needs all the tags
+          fetch-depth: 0
+      - id: v
+        run: .github/scripts/version.sh >> "$GITHUB_OUTPUT"
+
+  # GHCR: add the names
+  promote-ghcr:
+    name: promote in GHCR
+    needs: version
+    runs-on: ubuntu-24.04
+    environment: ${{ needs.version.outputs.channel == 'release' && 'production' || 'test' }}
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      CHANNEL: ${{ needs.version.outputs.channel }}
+    steps:
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: The tagged commit must already have both tested images
+        run: |
+          for image in hospital-backend hospital-frontend; do
+            source="ghcr.io/${GITHUB_REPOSITORY,,}/$image:$GITHUB_SHA"
+            if ! docker buildx imagetools inspect "$source" > /dev/null; then
+              echo "::error::No tested $image for commit $GITHUB_SHA. Tag a commit that has passed the pipeline on main."
+              exit 1
+            fi
+          done
+
+      # --prefer-index=false keeps the digest of the tested image
+      - name: Promote (new names, no rebuild)
+        run: |
+          tags=("$VERSION")
+          if [ "$CHANNEL" = "rc" ]; then
+            tags+=("rc")
+          else
+            # 0.2.0 -> 0.2, 0 and latest
+            tags+=("${VERSION%.*}" "${VERSION%%.*}" "latest")
+          fi
+          for image in hospital-backend hospital-frontend; do
+            target="ghcr.io/${GITHUB_REPOSITORY,,}/$image"
+            for tag in "${tags[@]}"; do
+              docker buildx imagetools create --prefer-index=false --tag "$target:$tag" "$target:$GITHUB_SHA"
+            done
+            for tag in "$GITHUB_SHA" "${tags[@]}"; do
+              digest="$(docker buildx imagetools inspect "$target:$tag" --format '{{.Manifest.Digest}}')"
+              echo "- $image \`$tag\`: \`$digest\`" | tee -a "$GITHUB_STEP_SUMMARY"
+            done
+          done
+
+  # GitHub Release
+  github-release:
+    name: GitHub Release
+    needs: [version, promote-ghcr]
+    runs-on: ubuntu-24.04
+    permissions:
+      # the only job that can write to the repository
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CHANNEL: ${{ needs.version.outputs.channel }}
+    steps:
+      - name: Create the release with generated notes
+        run: |
+          flags=(--generate-notes --verify-tag)
+          if [ "$CHANNEL" = "rc" ]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "${flags[@]}"
