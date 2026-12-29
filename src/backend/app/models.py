@@ -41,3 +41,17 @@ class LoginSession(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     account: Mapped[StaffAccount] = relationship()
+
+
+class Doctor(Base):
+    """A doctor that receives appointments (FR-05). It is not the account that a doctor uses to sign in."""
+
+    __tablename__ = "doctors"
+    __table_args__ = (
+        CheckConstraint("trim(full_name) <> ''", name="ck_doctors_full_name_not_blank"),
+        CheckConstraint("trim(specialisation) <> ''", name="ck_doctors_specialisation_not_blank"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    full_name: Mapped[str] = mapped_column(String(200))
+    specialisation: Mapped[str] = mapped_column(String(100))

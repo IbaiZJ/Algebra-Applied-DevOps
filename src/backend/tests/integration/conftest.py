@@ -51,7 +51,7 @@ def engine(database_url, alembic_config):
 def db(engine):
     """An empty database for each test."""
     with Session(engine) as session:
-        session.execute(text("TRUNCATE staff_accounts, login_sessions RESTART IDENTITY"))
+        session.execute(text("TRUNCATE staff_accounts, login_sessions, doctors RESTART IDENTITY"))
         session.commit()
         yield session
 
