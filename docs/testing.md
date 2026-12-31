@@ -7,7 +7,7 @@ How the application is tested, what blocks a merge and which tests each user sto
 | Level | Tools | What is real | Where | Tests |
 |-------|-------|--------------|-------|-------|
 | Unit | pytest | Only the rule being tested; the database is replaced by a fake | `src/backend/tests/unit` | 41 |
-| Integration | pytest, Testcontainers | The API and a temporary PostgreSQL, the same version as in Compose | `src/backend/tests/integration` | 16 |
+| Integration | pytest, Testcontainers | The API and a temporary PostgreSQL, the same version as in Compose | `src/backend/tests/integration` | 17 |
 | End-to-end (API) | Playwright | The containers, called through HTTP | `src/frontend/e2e/api-journey.spec.ts` | 1 |
 | Browser (UI) | Playwright, Chromium | The containers, used through the web page | `src/frontend/e2e` | 11 |
 | Manual | A person | The complete application | A comment in the test issue | - |

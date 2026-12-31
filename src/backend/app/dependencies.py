@@ -9,7 +9,9 @@ from app.config import get_settings
 from app.database import get_db
 from app.stores import SqlAccountStore, SqlSessionStore
 
-Db = Annotated[Session, Depends(get_db)]
+# "function" ends the transaction before the answer is sent. Without it, the API could confirm
+# an operation and then fail to save it (NFR-12)
+Db = Annotated[Session, Depends(get_db, scope="function")]
 
 
 def get_authenticator(db: Db) -> Authenticator:
