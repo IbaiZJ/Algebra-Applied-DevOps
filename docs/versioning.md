@@ -14,14 +14,14 @@ The numbers follow [Semantic Versioning](https://semver.org), `MAJOR.MINOR.PATCH
 | MINOR | There is something new, and the rest still works the same | The receptionist can register patients |
 | PATCH | A bug is fixed | The sign-in form does not show the error message |
 
-Before `1.0.0` the product is not complete. The planned versions, one after each sprint, are in the [release rules](branching-strategy.md#4-release-rules).
+Before `1.0.0` the product is not complete. When a version is created is explained in the [release rules](branching-strategy.md#4-release-rules).
 
 ## Channels
 
 | Channel | Created by | Version | Moving tag | Used for |
 |---------|------------|---------|------------|----------|
 | dev | Merge into `main` | `0.2.0-dev.57` | `dev` | Trying the newest changes |
-| rc | Git tag `v0.2.0-rc.1` | `0.2.0-rc.1` | `rc` | The Sprint Review |
+| rc | Git tag `v0.2.0-rc.1` | `0.2.0-rc.1` | `rc` | The last review before a release |
 | release | Git tag `v0.2.0` | `0.2.0` | `0.2`, `0` and `latest` | Production |
 
 The three channels are published in the GitHub Container Registry (GHCR). A pull request never publishes anything.
@@ -49,4 +49,4 @@ A deployment must use an exact version or a digest. With `latest`, two servers c
 
 ## Who can create a release
 
-Only the owner of the repository, after the Sprint Review and when the increment has been accepted. A wrong release is never replaced: it is corrected with a new PATCH version.
+Only the owner of the repository, after reviewing the release candidate. The publication also waits for an approval in GitHub. A wrong release is never replaced: it is corrected with a new PATCH version.

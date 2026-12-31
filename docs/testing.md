@@ -51,18 +51,18 @@ There is only one API journey because the browser tests already go through the w
 
 ## Pipeline
 
-The workflow [ci.yml](../.github/workflows/ci.yml) runs on every pull request, on `main` and on `v*` tags:
+The workflow [ci.yml](../.github/workflows/ci.yml) runs on every pull request and on `main`:
 
 ```mermaid
 flowchart LR
     unit[backend checks + unit tests] --> integration[backend integration tests]
     integration --> containers[container build + browser tests]
     frontend[frontend checks] --> containers
-    containers -->|only main and v* tags| publish[publish in GHCR]
+    containers -->|only main| publish[publish dev images]
 ```
 
 - **Fast checks first.** The first jobs (format, lint, types and unit tests) take about 15 seconds. The containers are only built if they pass.
-- **The tested images are the published ones.** The browser tests use the containers, and the publishing step takes those same images. If a test fails, that step does not run.
+- **The tested images are the published ones.** The browser tests use the containers, and the same images are published after them. If a test fails, nothing is published. A `v*` tag does not build or test again: it gives a new name to an image that already passed (see [publishing.md](publishing.md)).
 - **Results are kept as artifacts**, also when a test fails: JUnit files for the backend, and the Playwright report with a screenshot and a trace of each failure.
 - **No automatic retries.** A test that only passes sometimes has to be corrected.
 

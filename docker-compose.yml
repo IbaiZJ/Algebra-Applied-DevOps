@@ -20,7 +20,7 @@ services:
 
   # Creates or updates the tables, and then stops
   migrate:
-    image: hospital-backend:${VERSION:-local}
+    image: ${IMAGE_PREFIX:-}hospital-backend:${VERSION:-local}
     build: &backend-build
       context: ./src/backend
       args:
@@ -33,7 +33,7 @@ services:
         condition: service_healthy
 
   backend:
-    image: hospital-backend:${VERSION:-local}
+    image: ${IMAGE_PREFIX:-}hospital-backend:${VERSION:-local}
     build: *backend-build
     environment: *backend-environment
     ports:
@@ -49,7 +49,7 @@ services:
         condition: service_completed_successfully
 
   frontend:
-    image: hospital-frontend:${VERSION:-local}
+    image: ${IMAGE_PREFIX:-}hospital-frontend:${VERSION:-local}
     build:
       context: ./src/frontend
       args:

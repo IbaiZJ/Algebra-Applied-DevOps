@@ -39,21 +39,7 @@ docker run --rm --entrypoint id hospital-backend:local
 docker image inspect hospital-backend:local --format "{{json .Config.Labels}}"
 ```
 
-## Published images
-
-The [ci workflow](../.github/workflows/ci.yml) publishes the images in GHCR after all the tests pass. They are the same images that were tested, not a second build. Pull requests never publish.
-
-| Image | Address |
-|-------|---------|
-| API | `ghcr.io/ibaizj/algebra-applied-devops/hospital-backend` |
-| Web interface | `ghcr.io/ibaizj/algebra-applied-devops/hospital-frontend` |
-
-| Event | Tags | Can the tag move? |
-|-------|------|-------------------|
-| Merge into `main` | Full commit SHA and `main` | `main` moves to the newest commit |
-| Git tag `v0.2.0` | Full commit SHA and `0.2.0` | `0.2.0` always means the same release |
-
-The commit SHA in the tag shows which source code an image was built from.
+The images that are already published, and how to run them without building anything, are in [publishing.md](publishing.md).
 
 ## Structure of the Dockerfiles
 
