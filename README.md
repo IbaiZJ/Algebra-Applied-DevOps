@@ -54,3 +54,8 @@ Full analysis: [docs/planning/09-Tools-and-stack.md](docs/planning/09-Tools-and-
 ## 10. Testing
 
 Test plan, pipeline and quality gate: [docs/testing.md](docs/testing.md)
+
+## 11. Versions and publishing
+
+- Version numbers and channels: [docs/versioning.md](docs/versioning.md)
+- Published images and how to run them: [docs/publishing.md](docs/publishing.md)
