@@ -9,8 +9,9 @@ NEW="${1:?usage: ./deploy.sh <version>}"
 PREVIOUS="$(cat .deployed 2>/dev/null || true)"
 URL=http://localhost:8081
 
-verify() { wait_healthy "$(docker compose ps -q frontend)" && smoke "$URL"; }
-
+verify() {
+  wait_healthy "$(docker compose ps -q backend)" && wait_healthy "$(docker compose ps -q frontend)" && smoke "$URL"
+}
 echo "[test] deploying $NEW (currently: ${PREVIOUS:-nothing})"
 export VERSION="$NEW"
 if docker compose up -d && verify; then

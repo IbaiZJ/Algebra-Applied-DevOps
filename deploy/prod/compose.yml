@@ -1,0 +1,86 @@
+# Production environment: two copies of the application, blue and green, and a router in front (blue-green deployment)
+name: hospital-prod
+
+# What the two colours have in common
+x-backend: &backend
+  environment: &api-environment
+    DATABASE_URL: postgresql+psycopg://hospital:${POSTGRES_PASSWORD:?Copy .env.example to .env and choose a password}@database:5432/hospital
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+    interval: 2s
+    timeout: 3s
+    retries: 15
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+x-frontend: &frontend
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://localhost:3000/login').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+    interval: 2s
+    timeout: 3s
+    retries: 15
+
+services:
+  # Only one database: both colours work with the same data
+  database:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: hospital
+      POSTGRES_DB: hospital
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - database-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username hospital --dbname hospital"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  migrate:
+    image: ghcr.io/ibaizj/algebra-applied-devops/hospital-backend:${VERSION:-${BLUE_VERSION}}
+    entrypoint: ["alembic", "upgrade", "head"]
+    environment: *api-environment
+    depends_on:
+      database:
+        condition: service_healthy
+
+  backend-blue:
+    <<: *backend
+    image: ghcr.io/ibaizj/algebra-applied-devops/hospital-backend:${BLUE_VERSION}
+
+  frontend-blue:
+    <<: *frontend
+    image: ghcr.io/ibaizj/algebra-applied-devops/hospital-frontend:${BLUE_VERSION}
+    environment:
+      API_URL: http://backend-blue:8000
+      COOKIE_SECURE: "false"   # this computer has no HTTPS
+    ports:
+      - "127.0.0.1:3001:3000"  # to test blue without the router
+
+  backend-green:
+    <<: *backend
+    image: ghcr.io/ibaizj/algebra-applied-devops/hospital-backend:${GREEN_VERSION}
+
+  frontend-green:
+    <<: *frontend
+    image: ghcr.io/ibaizj/algebra-applied-devops/hospital-frontend:${GREEN_VERSION}
+    environment:
+      API_URL: http://backend-green:8000
+      COOKIE_SECURE: "false"
+    ports:
+      - "127.0.0.1:3002:3000"  # to test green without the router
+
+  # The only entrance for the users
+  router:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./router:/etc/nginx/conf.d:ro
+    depends_on:
+      - frontend-blue
+      - frontend-green
+
+volumes:
+  database-data:

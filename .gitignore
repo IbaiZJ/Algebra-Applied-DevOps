@@ -7,3 +7,5 @@ __pycache__/
 *.log
 .coverage
 deploy/*/.deployed
+deploy/prod/.live
+deploy/prod/router/
