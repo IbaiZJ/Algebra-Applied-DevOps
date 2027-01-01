@@ -59,3 +59,7 @@ Test plan, pipeline and quality gate: [docs/testing.md](docs/testing.md)
 
 - Version numbers and channels: [docs/versioning.md](docs/versioning.md)
 - Published images and how to run them: [docs/publishing.md](docs/publishing.md)
+
+## 12. Deployment
+
+Environments, strategies and rollback procedure: [docs/deployment.md](docs/deployment.md)

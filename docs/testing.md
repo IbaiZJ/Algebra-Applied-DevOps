@@ -59,14 +59,16 @@ flowchart LR
     integration --> containers[container build + browser tests]
     frontend[frontend checks] --> containers
     containers -->|only main| publish[publish dev images]
+    publish --> deploy[deploy and verify]
 ```
 
 - **Fast checks first.** The first jobs (format, lint, types and unit tests) take about 15 seconds. The containers are only built if they pass.
 - **The tested images are the published ones.** The browser tests use the containers, and the same images are published after them. If a test fails, nothing is published. A `v*` tag does not build or test again: it gives a new name to an image that already passed (see [publishing.md](publishing.md)).
+- **The last job is a rehearsal.** It deploys the published images over the last release in a temporary environment, and fails if any request fails (see [deployment.md](deployment.md#pipeline)).
 - **Results are kept as artifacts**, also when a test fails: JUnit files for the backend, and the Playwright report with a screenshot and a trace of each failure.
 - **No automatic retries.** A test that only passes sometimes has to be corrected.
 
-The four jobs are required checks in the ruleset of `main`, so a pull request with a failed test cannot be merged.
+The four jobs that run in a pull request are required checks in the ruleset of `main`, so a pull request with a failed test cannot be merged.
 
 ## Quality gate
 
