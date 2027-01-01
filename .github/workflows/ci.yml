@@ -214,3 +214,47 @@ jobs:
               echo "- $image \`$tag\`: \`$digest\`" | tee -a "$GITHUB_STEP_SUMMARY"
             done
           done
+
+  # Blue-green deployment of the images that were just published. The environment disappears with the runner
+  deploy:
+    name: deploy and verify
+    needs: publish-dev
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # git describe needs all the tags
+          fetch-depth: 0
+
+      - name: Start production with the last release
+        run: |
+          last="$(git describe --tags --abbrev=0 --match 'v*' --exclude '*-*')"
+          deploy/prod/start.sh "${last#v}"
+
+      - name: Deploy the new version while there are users
+        run: |
+          deploy/probe.sh http://localhost:8080 > probe.txt &
+          users=$!
+          sleep 3
+          deploy/prod/deploy.sh "$GITHUB_SHA"
+          sleep 3
+          kill "$users"
+          wait "$users"
+
+      - name: Check that no user noticed it
+        run: |
+          sed -n '/--- summary/,$p' probe.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          if grep -E ' (error|no-answer)$' probe.txt; then
+            echo "Some requests failed during the deployment" >&2
+            exit 1
+          fi
+
+      - name: Show the logs on failure
+        if: failure()
+        run: docker compose --project-directory deploy/prod logs
+
+      - name: Delete the environment
+        if: always()
+        run: docker compose --project-directory deploy/prod down --volumes
