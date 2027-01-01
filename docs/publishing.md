@@ -31,7 +31,7 @@ If the commit of the tag never passed the pipeline in `main`, the release fails 
 
 ## Use a published version
 
-Compose can run the published images instead of building them. `VERSION` chooses the version, for example `0.2.0` for production or `0.2.0-rc.1` for a test. As always, `.env` needs the password of the database.
+To deploy a version in an environment, with checks and a way to go back, use the scripts of [deployment.md](deployment.md). To only try it, Compose can run the published images instead of building them. `VERSION` chooses the version, for example `0.2.0` for production or `0.2.0-rc.1` for a test. As always, `.env` needs the password of the database.
 
 PowerShell:
 
@@ -75,7 +75,7 @@ A ruleset does not allow moving or deleting the `v*` tags.
 
 ## If a release is wrong
 
-1. **Go back.** Run the last good version again with the commands above. If the new version changed the database, check first that the old one works with it.
+1. **Go back.** Follow the [rollback procedure](deployment.md#rollback-procedure).
 2. **Correct it** with a pull request and publish a new `PATCH` version. The published version is never replaced, because somebody may already be using it.
 3. **Warn** in the GitHub Release: mark it as *pre-release* and write which version to use.
 4. **Delete the image** only if it is dangerous, for example if it contains a secret. `latest`, `0.2` and `0` already point to the correct version after step 2.
