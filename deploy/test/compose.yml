@@ -1,0 +1,59 @@
+# Test environment: one copy of the application, which is stopped and replaced (regular deployment)
+name: hospital-test
+
+services:
+  database:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: hospital
+      POSTGRES_DB: hospital
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and choose a password}
+    volumes:
+      - database-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username hospital --dbname hospital"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  # Updates the tables before the new version starts, and then stops
+  migrate:
+    image: ghcr.io/ibaizj/algebra-applied-devops/hospital-backend:${VERSION:?Choose the version to deploy}
+    entrypoint: ["alembic", "upgrade", "head"]
+    environment: &api-environment
+      DATABASE_URL: postgresql+psycopg://hospital:${POSTGRES_PASSWORD}@database:5432/hospital
+    depends_on:
+      database:
+        condition: service_healthy
+
+  backend:
+    image: ghcr.io/ibaizj/algebra-applied-devops/hospital-backend:${VERSION}
+    environment: *api-environment
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    image: ghcr.io/ibaizj/algebra-applied-devops/hospital-frontend:${VERSION}
+    environment:
+      API_URL: http://backend:8000
+      # This computer has no HTTPS. On a real server, remove this line
+      COOKIE_SECURE: "false"
+    ports:
+      - "8081:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/login').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  database-data:

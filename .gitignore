@@ -6,3 +6,6 @@ __pycache__/
 .vscode/
 *.log
 .coverage
+deploy/*/.deployed
+deploy/prod/.live
+deploy/prod/router/
